@@ -1,5 +1,5 @@
-name: 'PathGuard'
-description: 'Agent guardrails for pull requests: blocks confirmed AI agents that touch CI or guardrail files or game tests; humans get advice, not blocks.'
+name: 'PathGuard by Apitory'
+description: 'Agent guardrails: blocks confirmed AI agents that touch CI or guardrail files; humans get advisory only.'
 author: 'Apitory'
 branding:
   icon: 'shield'
