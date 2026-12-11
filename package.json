@@ -1,0 +1,40 @@
+{
+  "author": "Apitory",
+  "bin": {
+    "pathguard": "src/pathguard-cli.js"
+  },
+  "bugs": "https://github.com/ApitoryHQ/pathguard/issues",
+  "description": "Agent guardrails for pull requests: author-aware protected-path and test-gaming checks for AI coding agents.",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "src",
+    "action.yml",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md"
+  ],
+  "homepage": "https://github.com/ApitoryHQ/pathguard#readme",
+  "keywords": [
+    "agent-guardrails",
+    "ai-agents",
+    "coding-agents",
+    "github-action",
+    "pull-request",
+    "code-review",
+    "test-integrity",
+    "ci"
+  ],
+  "license": "MIT",
+  "name": "pathguard",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ApitoryHQ/pathguard.git"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

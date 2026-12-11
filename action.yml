@@ -1,0 +1,61 @@
+name: 'PathGuard'
+description: 'Agent guardrails for pull requests: blocks confirmed AI agents that touch CI or guardrail files or game tests; humans get advice, not blocks.'
+author: 'Apitory'
+branding:
+  icon: 'shield'
+  color: 'blue'
+inputs:
+  base:
+    description: 'Ref/SHA to compare against (merge-base). Defaults to the pull request base.'
+    required: false
+    default: ''
+  head:
+    description: 'Ref/SHA to scan. Defaults to the pull request head.'
+    required: false
+    default: ''
+  agents:
+    description: 'Confirmed agent logins (comma/space separated). Overrides .pathguard.json and the Agent Janitor ledger list.'
+    required: false
+    default: ''
+  timeout-seconds:
+    description: 'Hard per-PR scan timeout. On timeout, blocking author classes fail closed; advisory classes do not block.'
+    required: false
+    default: '120'
+  format:
+    description: 'Output format: github, markdown or json.'
+    required: false
+    default: 'github'
+outputs:
+  disposition:
+    description: 'block or advise'
+    value: ${{ steps.scan.outputs.disposition }}
+  verdict:
+    description: 'Base gate verdict: clean, suspicious or busted'
+    value: ${{ steps.scan.outputs.verdict }}
+runs:
+  using: 'composite'
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        INPUT_BASE: ${{ inputs.base }}
+        INPUT_HEAD: ${{ inputs.head }}
+        PATHGUARD_AGENTS: ${{ inputs.agents }}
+        PATHGUARD_TIMEOUT_SECONDS: ${{ inputs.timeout-seconds }}
+        PATHGUARD_FORMAT: ${{ inputs.format }}
+        PATHGUARD_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        PATHGUARD_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        PATHGUARD_AUTHOR: ${{ github.event.pull_request.user.login }}
+        PATHGUARD_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+        GITHUB_TOKEN: ${{ github.token }}
+        PATHGUARD_CLI: ${{ github.action_path }}/src/pathguard-cli.js
+      run: |
+        set -uo pipefail
+        # Best-effort fetch of the exact base/head objects; a full
+        # checkout (fetch-depth: 0) usually has them already.
+        if [ -n "${PATHGUARD_BASE_SHA:-}" ]; then git fetch --no-tags --quiet origin "$PATHGUARD_BASE_SHA" || true; fi
+        if [ -n "${PATHGUARD_HEAD_SHA:-}" ]; then git fetch --no-tags --quiet origin "$PATHGUARD_HEAD_SHA" || true; fi
+        args=()
+        if [ -n "$INPUT_BASE" ]; then args+=(--base "$INPUT_BASE"); fi
+        if [ -n "$INPUT_HEAD" ]; then args+=(--head "$INPUT_HEAD"); fi
+        node "$PATHGUARD_CLI" "${args[@]}"
