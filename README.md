@@ -1,5 +1,7 @@
 # PathGuard — agent guardrails for pull requests
 
+Your AI coding agent can quietly rewrite the very files meant to constrain it — CI workflows, guardrail rules, CODEOWNERS.
+
 PathGuard is a free GitHub Action that stops confirmed AI coding agents
 from quietly changing the files that are supposed to constrain them:
 CI/workflow configuration, agent instruction and guardrail files,
